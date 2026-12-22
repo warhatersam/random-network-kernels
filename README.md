@@ -1,19 +1,29 @@
 # Random network kernels
 
-I sampled ensembles of 1,000 randomly initialized ReLU networks to see how preactivation statistics change with depth. The inputs stay fixed; only the weights and biases are redrawn.
+Numerical experiments on randomly initialized, fully connected ReLU networks. For each case, I sampled 1,000 networks with the inputs fixed and averaged the preactivation statistics over the ensemble.
 
-## What changed with depth
+## Kernel as a function of depth
 
-At ordinary initialization the diagonal kernel fell toward 0.489. At critical initialization it stayed roughly flat: 1.003 at layer 1 and 0.987 at layer 20 for width 100.
+![Diagonal kernel with ordinary and critical initialization](figures/kernel-by-depth.png)
 
-![Diagonal kernel by depth for ordinary and critical initialization, on the same vertical scale.](figures/kernel-by-depth.png)
+Fit the kernel to the form
 
-Wider networks stayed closer to Gaussian. At layer 20 the normalized connected fourth moment was 1.505, 0.539, and 0.265 at widths 100, 200, and 400. The dashed curves show the leading-order prediction, which assumes depth is small relative to width. The width-100 curve pulls away most at greater depth.
+$$K^{(\ell)}=A e^{\kappa(\ell-1)}+K_0.$$
 
-![Normalized connected fourth moment by layer for three widths, with leading-order predictions as dashed lines.](figures/fourth-moment-by-width.png)
+The χ² fit accounts for correlations between layers. Its interpretation is approximate because the covariance is estimated from the sample and the fit is nonlinear.
 
-## Run it
+With ordinary initialization, the diagonal kernel decreases toward 0.489. With critical initialization it stays approximately constant (1.003 at layer 1 and 0.987 at layer 20 at width 100).
 
-Install with `pip install -r requirements.txt`, then run `kernels.ipynb` in Colab or Jupyter. No dataset is needed. The separate `run_init.py` script defaults to a much larger experiment.
+## Connected fourth moment
 
-Based on PHY359 coursework at U of T.
+![Normalized connected fourth moment for widths 100, 200 and 400](figures/fourth-moment-by-width.png)
+
+For critical initialization, repeat the calculation at widths 100, 200 and 400. The fourth moment is averaged before calculating V. The dashed lines represent the leading-order prediction, 5(ℓ−1)/width.
+
+The normalized connected fourth moment at layer 20 is 1.505, 0.539 and 0.265 respectively. The deviation from Gaussian statistics decreases as the width increases. The theoretical approximation works better for wider networks at this depth.
+
+## Code
+
+Run [kernels.ipynb](kernels.ipynb) in Colab or Jupyter after installing `requirements.txt`. No dataset is needed. The original local script, `run_init.py`, defaults to a larger experiment. The plots above were regenerated from the notebook.
+
+PHY359, University of Toronto.
