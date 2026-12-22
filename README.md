@@ -1,13 +1,19 @@
 # Random network kernels
 
-I sampled randomly initialized ReLU networks to study how preactivation correlations change with depth. The experiments compare ordinary and critical initialization, fit the kernel's depth dependence, and examine the normalized connected fourth moment at different widths.
+I sampled ensembles of 1,000 randomly initialized ReLU networks to see how preactivation statistics change with depth. The inputs stay fixed; only the weights and biases are redrawn.
 
-At critical initialization, the diagonal kernel stayed roughly flat across 20 layers. The fourth-moment correction was smaller in wider networks. The dashed line shows the leading-order prediction, 5(layer - 1)/width.
+## What changed with depth
 
-```sh
-pip install -r requirements.txt
-```
+At ordinary initialization the diagonal kernel fell toward 0.489. At critical initialization it stayed roughly flat: 1.003 at layer 1 and 0.987 at layer 20 for width 100.
 
-Run `kernels.ipynb` in Colab or Jupyter. It compares widths 100, 200 and 400. The original ensemble script is `run_init.py` (its default experiment is much larger).
+![Diagonal kernel by depth for ordinary and critical initialization, on the same vertical scale.](figures/kernel-by-depth.png)
+
+Wider networks stayed closer to Gaussian. At layer 20 the normalized connected fourth moment was 1.505, 0.539, and 0.265 at widths 100, 200, and 400. The dashed curves show the leading-order prediction, which assumes depth is small relative to width. The width-100 curve pulls away most at greater depth.
+
+![Normalized connected fourth moment by layer for three widths, with leading-order predictions as dashed lines.](figures/fourth-moment-by-width.png)
+
+## Run it
+
+Install with `pip install -r requirements.txt`, then run `kernels.ipynb` in Colab or Jupyter. No dataset is needed. The separate `run_init.py` script defaults to a much larger experiment.
 
 Based on PHY359 coursework at U of T.
